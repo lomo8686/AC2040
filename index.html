@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="AC2040: Lời giải Stored Procedures & Triggers, giải thích dễ hiểu, sơ đồ, SQL đầy đủ và luyện chép lên bảng.">
+  <title>AC2040 | Stored Procedures & Triggers</title>
+  <style>
+    :root{--bg:#f7f8fc;--paper:#fff;--ink:#17233b;--muted:#64748b;--line:#e2e8f0;--accent:#4659d6;--accent-light:#edf0ff;--code:#101827;--green:#047857;--orange:#b45309;--shadow:0 10px 35px rgba(24,39,75,.055)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:100px}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+    button,input{font:inherit}a{color:inherit;text-decoration:none}p{margin:.65rem 0 1rem}h1,h2,h3{line-height:1.24;letter-spacing:-.035em}h1{font-size:clamp(2rem,4.5vw,3.65rem);margin:.3rem 0 1rem}h2{font-size:1.65rem;margin:0 0 .9rem}h3{font-size:1.13rem;margin:0 0 .7rem}
+    .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(15px);border-bottom:1px solid var(--line)}.top-inner{max-width:1200px;margin:auto;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;gap:11px;align-items:center;font-weight:850;letter-spacing:-.03em}.brand-logo{width:36px;height:36px;display:grid;place-items:center;background:#17233b;color:#fff;border-radius:11px;font-size:12px}.actions{display:flex;gap:9px;align-items:center}
+    .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 13px;cursor:pointer;font-weight:650;font-size:13px;transition:.2s}.btn:hover{transform:translateY(-1px);border-color:#b9c5ee}.btn.primary{background:var(--accent);color:white;border-color:var(--accent)}.btn.dark{background:#263350;border-color:#263350;color:white}.btn:focus-visible,a:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}.badge{font-size:11px;background:#eaf5f0;color:#047857;font-weight:800;letter-spacing:.03em;border-radius:99px;padding:5px 10px}
+    .layout{display:grid;grid-template-columns:238px minmax(0,1fr);gap:27px;max-width:1200px;margin:0 auto;padding:28px 22px 70px}.sidebar{position:sticky;top:95px;align-self:start;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 13px;box-shadow:var(--shadow)}.side-label{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#94a3b8;font-weight:800;margin:8px 10px 12px}.sidebar a{display:flex;align-items:center;gap:10px;padding:11px 12px;font-size:13px;border-radius:10px;color:#506078;font-weight:600;margin-bottom:2px}.sidebar a:hover,.sidebar a.active{background:var(--accent-light);color:var(--accent)}.side-num{width:22px;height:22px;display:grid;place-items:center;background:#eef2f7;border-radius:7px;font-size:11px}.sidebar a.active .side-num{background:#dbe2ff}.side-foot{border-top:1px solid var(--line);margin:14px 9px 0;padding-top:13px;color:var(--muted);font-size:12px}
+    main{min-width:0}.hero{background:linear-gradient(115deg,#152342 0%,#24386b 64%,#455bd1 100%);color:#fff;border-radius:21px;padding:clamp(25px,5vw,48px);position:relative;overflow:hidden;box-shadow:0 17px 42px rgba(39,55,111,.18)}.hero:after{content:"SQL";position:absolute;right:-12px;bottom:-78px;font-size:190px;font-weight:950;letter-spacing:-.12em;color:rgba(255,255,255,.045);pointer-events:none}.hero p{max-width:640px;color:#d8e0fb;font-size:15px;position:relative;z-index:1}.eyebrow{font-weight:800;text-transform:uppercase;letter-spacing:.17em;font-size:11px;color:#aebefe}.hero .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:25px;position:relative;z-index:1}.hero .btn{border-color:rgba(255,255,255,.3)}.hero .btn.ghost{background:rgba(255,255,255,.13);color:white}.hero .btn.white{background:#fff;color:#263a85}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 26px}.stat{background:white;border:1px solid var(--line);border-radius:13px;padding:16px 18px}.stat strong{display:block;font-size:23px;color:var(--accent)}.stat span{color:var(--muted);font-size:12px}
+    .panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:clamp(18px,3vw,30px);box-shadow:var(--shadow);margin-bottom:22px}.section-meta{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.13em;color:var(--accent);margin-bottom:9px}.muted{color:var(--muted)}.small{font-size:13px}.lead{font-size:15px;color:#485971}.sep{height:1px;background:var(--line);margin:23px 0}
+    .flow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:17px 0}.flow .node{border:1px solid #cdd7ee;background:#f4f6ff;border-radius:10px;padding:10px 13px;font-weight:750;font-size:13px}.flow .arrow{color:var(--accent);font-weight:950;font-size:18px}.callout{padding:12px 15px;border-left:3px solid #7282e6;background:#f3f5ff;border-radius:0 10px 10px 0;font-size:13px;margin:16px 0}.warn{background:#fff8eb;border-left-color:#e6a147}.term{font-weight:750;color:#273daf}
+    .code-block{position:relative;background:var(--code);border-radius:13px;overflow:hidden;margin:14px 0 20px;border:1px solid #29334a}.code-head{display:flex;justify-content:space-between;align-items:center;padding:10px 13px 10px 18px;border-bottom:1px solid #29334a;background:#172237;color:#bac9e1;font-size:12px;font-weight:750;gap:10px}.code-actions{display:flex;gap:7px}.mini-btn{font-size:11px;border:1px solid #455269;background:#243047;color:#f8fafc;border-radius:7px;padding:5px 9px;cursor:pointer}.mini-btn:hover{background:#354361}pre{margin:0;padding:20px;overflow-x:auto;color:#d4e5fb;font:13px/1.8 "Cascadia Code",Consolas,monospace;tab-size:4;white-space:pre}code{font-family:"Cascadia Code",Consolas,monospace}.inline-code{background:#f0f3fa;padding:2px 5px;border-radius:5px;font-size:.87em;color:#2f46ab}.code-block.is-hidden pre{display:none}.code-block.is-hidden:after{content:"Đáp án đang được che — chọn “Hiện code” để xem";display:block;padding:30px 15px;text-align:center;color:#9eb0cb;font-size:13px}
+    .steps{counter-reset:s;display:grid;gap:10px;margin:15px 0}.steps>div{display:flex;gap:12px;align-items:start}.steps>div:before{counter-increment:s;content:counter(s);flex:0 0 25px;height:25px;border-radius:8px;background:#e6ebff;color:#3d51cc;display:grid;place-items:center;font-size:12px;font-weight:850}.steps p{margin:0;font-size:14px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;margin:13px 0 18px}th,td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line)}th{background:#f4f6fb;color:#53627b;font-size:12px}tr:last-child td{border-bottom:0}
+    .three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:17px 0}.symbol-card{text-align:center;border:1px solid var(--line);background:#fbfcff;padding:15px 10px;border-radius:12px}.symbol-card b{display:block;font-size:12px;letter-spacing:.05em}.symbol-card strong{display:block;margin:7px 0;color:#354bc6;font-size:21px}.symbol-card small{font-size:11px;color:var(--muted)}
+    details{border:1px solid var(--line);border-radius:11px;margin:10px 0;padding:11px 15px;background:#fff}summary{cursor:pointer;font-weight:700;font-size:13px}details p{font-size:13px;color:#51617c;margin:10px 0 2px}.quiz-item{border:1px solid var(--line);border-radius:12px;padding:15px;margin:12px 0}.quiz-item .question{font-weight:750;font-size:14px;margin:0 0 11px}.options{display:flex;gap:8px;flex-wrap:wrap}.option{border:1px solid #dce3f0;background:white;border-radius:9px;padding:8px 12px;font-size:13px;cursor:pointer}.option:hover{border-color:#7c8aeb}.option.selected{background:#e8edff;border-color:#6877df;color:#273ba4}.feedback{font-size:13px;margin-top:10px;display:none}.feedback.show{display:block}.feedback.good{color:#047857}.feedback.bad{color:#b45309}
+    .practice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.practice-card{padding:15px;border:1px solid var(--line);border-radius:12px;background:#fbfcff}.practice-card b{font-size:13px}.practice-card p{font-size:12px;color:var(--muted)}.practice-card input{margin-right:7px;accent-color:var(--accent)}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}.toast{position:fixed;right:20px;bottom:20px;background:#183153;color:#fff;border-radius:11px;padding:12px 17px;box-shadow:0 12px 25px #0002;opacity:0;transform:translateY(12px);pointer-events:none;transition:.2s;z-index:99}.toast.show{opacity:1;transform:translateY(0)}
+    @media(max-width:900px){.layout{display:block;padding:15px 13px 45px}.sidebar{position:static;display:flex;overflow:auto;white-space:nowrap;box-shadow:none;padding:7px;margin-bottom:15px;border-radius:12px}.side-label,.side-foot,.side-num{display:none!important}.sidebar a{margin:0;padding:9px 11px;font-size:12px}.hero{padding:26px 21px}.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:20px}}@media(max-width:540px){.actions .hide-mobile{display:none}.top-inner{padding:9px 12px}.topbar .btn{padding:7px 10px}.brand{font-size:13px}.hero p{font-size:14px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}.panel{padding:19px 15px}.three{gap:5px}.symbol-card{padding:11px 5px}.symbol-card strong{font-size:16px}.practice-grid{grid-template-columns:1fr}pre{font-size:11.5px;padding:16px}.flow .node{font-size:11px;padding:8px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="top-inner">
+    <a class="brand" href="#home"><span class="brand-logo">AC</span><span>AC2040 <span style="color:#73809a;font-weight:550">/ SQL Lab</span></span></a>
+    <div class="actions">
+      <span class="badge hide-mobile">Tài liệu ôn tập</span>
+      <button class="btn hide-mobile" id="hideAll" type="button">🙈 Che code</button>
+      <button class="btn primary" id="shareBtn" type="button">↗ Sao chép link</button>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Mục lục">
+    <div class="side-label">Mục lục</div>
+    <a href="#home" class="active"><span class="side-num">⌂</span> Tổng quan</a>
+    <a href="#exercise1"><span class="side-num">1</span> Xóa sinh viên</a>
+    <a href="#exercise2"><span class="side-num">2</span> Bảng thống kê</a>
+    <a href="#triggers"><span class="side-num">3</span> Ba trigger</a>
+    <a href="#full-code"><span class="side-num">4</span> SQL gộp tất cả</a>
+    <a href="#practice"><span class="side-num">5</span> Luyện không nhìn</a>
+    <a href="#quiz"><span class="side-num">6</span> Tự kiểm tra</a>
+    <div class="side-foot">Theo bài tập cuối slide 24<br><b>07. Stored Routines, Triggers</b><br>Hệ quản trị: MySQL</div>
+  </nav>
+  <main>
+    <section class="hero" id="home">
+      <div class="eyebrow">Database · Stored Routines & Triggers</div>
+      <h1>Hai bài SQL.<br>Hiểu để tự viết lên bảng.</h1>
+      <p>Lời giải hoàn chỉnh từ bài 07: thủ tục xóa sinh viên, bảng đếm đăng ký và ba trigger tự đồng bộ. Có giải thích đơn giản, sao chép code và chế độ tự luyện.</p>
+      <div class="hero-actions">
+        <a class="btn white" href="#full-code">Xem toàn bộ SQL ↓</a>
+        <a class="btn ghost" href="#practice">Luyện chép từ trí nhớ ↗</a>
+      </div>
+    </section>
+    <div class="stats">
+      <div class="stat"><strong>02</strong><span>Nhóm bài tập</span></div>
+      <div class="stat"><strong>03</strong><span>Trigger cần nhớ</span></div>
+      <div class="stat"><strong>01</strong><span>Đoạn SQL gộp</span></div>
+    </div>
+
+    <section id="exercise1" class="panel">
+      <div class="section-meta">Bài 1 · Stored Procedure</div>
+      <h2>Viết thủ tục <span class="term">delete_student(studentId)</span></h2>
+      <p class="lead">Yêu cầu: xóa một sinh viên theo ID cho trước và toàn bộ thông tin đăng ký học của sinh viên đó.</p>
+      <div class="flow"><span class="node">Nhận mã SV</span><span class="arrow">→</span><span class="node">Xóa trong takes</span><span class="arrow">→</span><span class="node">Xóa trong student</span></div>
+      <div class="callout">Nói đời thường: muốn xóa hồ sơ sinh viên, trước tiên xóa các phiếu đăng ký học gắn với sinh viên ấy, sau đó mới xóa hồ sơ chính.</div>
+      <div class="code-block" data-block>
+        <div class="code-head"><span>01 · Procedure MySQL</span><div class="code-actions"><button type="button" class="mini-btn reveal-btn">Che code</button><button type="button" class="mini-btn copy-btn">Sao chép</button></div></div>
+        <pre><code>DELIMITER //
+
+CREATE PROCEDURE delete_student(IN sid VARCHAR(5))
+BEGIN
+    DELETE FROM takes WHERE ID = sid;
+    DELETE FROM student WHERE ID = sid;
+END //
+
+DELIMITER ;</code></pre>
+      </div>
+      <h3>Giải thích 4 ý để trả lời giảng viên</h3>
+      <div class="steps">
+        <div><p><b>CREATE PROCEDURE:</b> khai báo một thủ tục có tên <code class="inline-code">delete_student</code>.</p></div>
+        <div><p><b>IN sid:</b> nhận ID từ bên ngoài; <code class="inline-code">VARCHAR(5)</code> khớp với kiểu ID trong lược đồ university mẫu.</p></div>
+        <div><p><b>DELETE takes trước:</b> vì ID trong <code class="inline-code">takes</code> thường tham chiếu tới ID trong <code class="inline-code">student</code>.</p></div>
+        <div><p><b>DELETE student sau:</b> xóa thông tin chính khi không còn các đăng ký học tương ứng.</p></div>
+      </div>
+      <div class="code-block" data-block>
+        <div class="code-head"><span>Gọi thử</span><div class="code-actions"><button type="button" class="mini-btn reveal-btn">Che code</button><button type="button" class="mini-btn copy-btn">Sao chép</button></div></div>
+        <pre><code>CALL delete_student('12345');</code></pre>
+      </div>
+      <details><summary>⚠️ Nếu giáo viên hỏi: xóa dở dang thì sao?</summary><p>Đoạn trên là bản ngắn nhất để chép lên bảng. Để an toàn trong ứng dụng thật, nên dùng <b>START TRANSACTION / COMMIT</b> và <b>ROLLBACK</b> khi gặp lỗi. Nếu có bảng khác tham chiếu tới student, cũng phải xử lý theo ràng buộc thực tế.</p></details>
+      <p class="small muted"><b>Câu nhớ:</b> Takes trước, Student sau.</p>
+    </section>
+
+    <section id="exercise2" class="panel">
+      <div class="section-meta">Bài 2 · Table & Stored Routine</div>
+      <h2>Bảng thống kê <span class="term">students_by_course</span></h2>
+      <p class="lead">Mục tiêu: lưu số sinh viên đăng ký mỗi môn trong từng học kỳ của từng năm, rồi tự cập nhật khi bảng <code class="inline-code">takes</code> thay đổi.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>course_id</th><th>semester</th><th>year</th><th>students</th></tr></thead>
+          <tbody><tr><td>CS101</td><td>Fall</td><td>2007</td><td><b>3</b></td></tr><tr><td>CS102</td><td>Fall</td><td>2007</td><td><b>1</b></td></tr></tbody>
+        </table>
+      </div>
+      <div class="callout">Khóa chính phải gồm <b>(course_id, semester, year)</b> vì cùng một môn có thể mở trong nhiều kỳ và nhiều năm.</div>
+      <h3>Bước A. Tạo bảng</h3>
+      <div class="code-block" data-block>
+        <div class="code-head"><span>02 · CREATE TABLE</span><div class="code-actions"><button type="button" class="mini-btn reveal-btn">Che code</button><button type="button" class="mini-btn copy-btn">Sao chép</button></div></div>
+        <pre><code>CREATE TABLE students_by_course (
+    course_id VARCHAR(8),
+    semester VARCHAR(6),
+    year INT,
+    students INT,
+    PRIMARY KEY(course_id, semester, year)
+);</code></pre>
+      </div>
+      <h3>Bước B. Thống kê dữ liệu ban đầu</h3>
+      <div class="code-block" data-block>
+        <div class="code-head"><span>03 · INSERT ... SELECT</span><div class="code-actions"><button type="button" class="mini-btn reveal-btn">Che code</button><button type="button" class="mini-btn copy-btn">Sao chép</button></div></div>
+        <pre><code>INSERT INTO students_by_course
+SELECT course_id, semester, year, COUNT(DISTINCT ID)
+FROM takes
+GROUP BY course_id, semester, year;</code></pre>
+      </div>
+      <p class="small"><b>Vì sao COUNT(DISTINCT ID)?</b> Một sinh viên dù có nhiều bản ghi cho cùng môn/kỳ/năm vẫn chỉ được tính là một người. <b>GROUP BY</b> gom các dòng vào đúng nhóm môn, kỳ, năm.</p>
+      <h3>Bước C. Viết thủ tục đếm lại dùng chung</h3>
+      <p class="small muted">Để ba trigger thật ngắn, chỉ cần viết một lần cách đếm và ghi số lượng.</p>
+      <div class="code-block" data-block>
+        <div class="code-head"><span>04 · sync_course</span><div class="code-actions"><button type="button" class="mini-btn reveal-btn">Che code</button><button type="button" class="mini-btn copy-btn">Sao chép</button></div></div>
+        <pre><code>CREATE PROCEDURE sync_course(
+    IN c VARCHAR(8), IN s VARCHAR(6), IN y INT
+)
+REPLACE INTO students_by_course
+SELECT c, s, y, COUNT(DISTINCT ID)
+FROM takes
+WHERE course_id = c
+  AND semester = s
+  AND year = y;</code></pre>
+      </div>
+      <p class="small"><b>Bản chất:</b> nhận môn/kỳ/năm → đếm lại số sinh viên trong <code class="inline-code">takes</code> → ghi kết quả mới vào bảng thống kê. <code class="inline-code">REPLACE</code> có thể thay thế một dòng hiện có bằng xóa rồi chèn lại, nên đây là cách viết ngắn cho bài tập chứ không phải lựa chọn tối ưu cho mọi hệ thống.</p>
+    </section>
+
+    <section id="triggers" class="panel">
+      <div class="section-meta">Bài 2 · Trigger</div>
+      <h2>Ba trigger cần thuộc</h2>
+      <div class="three">
+        <div class="symbol-card"><b>INSERT</b><strong>NEW</strong><small>Thêm → lấy mới</small></div>
+        <div class="symbol-card"><b>DELETE</b><strong>OLD</strong><small>Xóa → lấy cũ</small></div>
+        <div class="symbol-card"><b>UPDATE</b><strong>OLD + NEW</strong><small>Sửa → cả hai</small></div>
+      </div>
+      <h3>1. Sau INSERT vào takes</h3>
+      <div class="code-block" data-block><div class="code-head"><span>05 · AFTER INSERT</span><div class="code-actions"><button type="button" class="mini-btn reveal-btn">Che code</button><button type="button" class="mini-btn copy-btn">Sao chép</button></div></div><pre><code>CREATE TRIGGER trg_insert
+AFTER INSERT ON takes
+FOR EACH ROW
+CALL sync_course(NEW.course_id, NEW.semester, NEW.year);</code></pre></div>
+      <p class="small">Dữ liệu mới vừa được thêm nên đọc các trường qua <b>NEW</b>.</p>
+      <h3>2. Sau DELETE từ takes</h3>
+      <div class="code-block" data-block><div class="code-head"><span>06 · AFTER DELETE</span><div class="code-actions"><button type="button" class="mini-btn reveal-btn">Che code</button><button type="button" class="mini-btn copy-btn">Sao chép</button></div></div><pre><code>CREATE TRIGGER trg_delete
+AFTER DELETE ON takes
+FOR EACH ROW
+CALL sync_course(OLD.course_id, OLD.semester, OLD.year);</code></pre></div>
+      <p class="small">Dòng đã xóa không còn trong bảng, nhưng trigger vẫn đọc được dữ liệu trước đó qua <b>OLD</b>.</p>
+      <h3>3. Sau UPDATE trên takes</h3>
+      <div class="code-block" data-block><div class="code-head"><span>07 · AFTER UPDATE</span><div class="code-actions"><button type="button" class="mini-btn reveal-btn">Che code</button><button type="button" class="mini-btn copy-btn">Sao chép</button></div></div><pre><code>DELIMITER //
+
+CREATE TRIGGER trg_update
+AFTER UPDATE ON takes
+FOR EACH ROW
+BEGIN
+    CALL sync_course(OLD.course_id, OLD.semester, OLD.year);
+    CALL sync_course(NEW.course_id, NEW.semester, NEW.year);
+END //
+
+DELIMITER ;</code></pre></div>
+      <p class="small"><b>Tại sao hai lần?</b> Nếu sinh viên chuyển từ CS101 sang CS102, phải đếm lại cả CS101 (nhóm cũ) và CS102 (nhóm mới). Nếu chỉ sửa điểm, đếm lại sẽ hơi thừa nhưng vẫn đúng.</p>
+      <details><summary>Phân biệt: UPDATE đổi điểm và UPDATE chuyển môn</summary><p>Đổi <code>grade</code> không làm đổi số sinh viên; hai lần đếm vẫn ra cùng kết quả. Chuyển <code>course_id</code>, <code>semester</code> hoặc <code>year</code> có thể làm thay đổi hai nhóm nên phải xử lý cả OLD và NEW.</p></details>
+    </section>
+
+    <section id="full-code" class="panel">
+      <div class="section-meta">Một đoạn duy nhất · Dễ chia sẻ</div>
+      <h2>Toàn bộ lời giải SQL gộp</h2>
+      <p class="lead">Đây là bản bạn có thể sao chép, lưu thành <code class="inline-code">.sql</code> hoặc chép từ trí nhớ khi lên bảng.</p>
+      <div class="code-block" data-block>
+        <div class="code-head"><span>AC2040 · 2 bài, 1 script</span><div class="code-actions"><button type="button" class="mini-btn reveal-btn">Che code</button><button type="button" class="mini-btn copy-btn">Sao chép tất cả</button></div></div>
+        <pre><code>-- BAI 1: XOA SINH VIEN
+DELIMITER //
+
+CREATE PROCEDURE delete_student(IN sid VARCHAR(5))
+BEGIN
+    DELETE FROM takes WHERE ID = sid;
+    DELETE FROM student WHERE ID = sid;
+END //
+
+-- BAI 2: TAO BANG THONG KE
+CREATE TABLE students_by_course (
+    course_id VARCHAR(8),
+    semester VARCHAR(6),
+    year INT,
+    students INT,
+    PRIMARY KEY(course_id, semester, year)
+) //
+
+-- DU LIEU BAN DAU
+INSERT INTO students_by_course
+SELECT course_id, semester, year, COUNT(DISTINCT ID)
+FROM takes
+GROUP BY course_id, semester, year //
+
+-- THU TUC DUNG CHUNG
+CREATE PROCEDURE sync_course(
+    IN c VARCHAR(8), IN s VARCHAR(6), IN y INT
+)
+REPLACE INTO students_by_course
+SELECT c, s, y, COUNT(DISTINCT ID)
+FROM takes
+WHERE course_id = c
+  AND semester = s
+  AND year = y //
+
+-- TRIGGER INSERT
+CREATE TRIGGER trg_insert
+AFTER INSERT ON takes
+FOR EACH ROW
+CALL sync_course(NEW.course_id, NEW.semester, NEW.year) //
+
+-- TRIGGER DELETE
+CREATE TRIGGER trg_delete
+AFTER DELETE ON takes
+FOR EACH ROW
+CALL sync_course(OLD.course_id, OLD.semester, OLD.year) //
+
+-- TRIGGER UPDATE
+CREATE TRIGGER trg_update
+AFTER UPDATE ON takes
+FOR EACH ROW
+BEGIN
+    CALL sync_course(OLD.course_id, OLD.semester, OLD.year);
+    CALL sync_course(NEW.course_id, NEW.semester, NEW.year);
+END //
+
+DELIMITER ;</code></pre>
+      </div>
+      <div class="callout warn"><b>Lưu ý khi chạy:</b> đây là script dành cho MySQL (chạy theo thứ tự, trên CSDL university đã có <code>student</code> và <code>takes</code>). <code>DELIMITER</code> là lệnh của công cụ SQL như MySQL CLI/Workbench, không phải câu SQL gửi trực tiếp qua mọi API. Không chạy lại CREATE khi các đối tượng đã tồn tại.</div>
+      <details><summary>Về tính đúng đắn và giới hạn của bản gọn</summary>
+        <p>Đề yêu cầu đếm sinh viên theo môn/kỳ/năm; lời giải dùng <b>COUNT(DISTINCT ID)</b> để không đếm trùng một người. <b>REPLACE INTO</b> luôn ghi dòng kết quả, kể cả khi đếm còn 0, và có cơ chế xóa/chèn lại khi trùng khóa chính. Mẫu giả định bảng thống kê không bị bảng khác tham chiếu. Với ứng dụng thực tế, nên dùng UPSERT phù hợp, thêm transaction vào thủ tục xóa và kiểm thử đồng thời. Trigger chạy khi bạn thao tác trực tiếp với <code>takes</code>; riêng việc xóa do tác động cascade của khóa ngoại không tự kích hoạt trigger của bảng con trong MySQL.</p>
+      </details>
+    </section>
+
+    <section id="practice" class="panel">
+      <div class="section-meta">Ôn tập để lên bảng</div>
+      <h2>Che đáp án và viết lại từ trí nhớ</h2>
+      <p class="lead">Học theo quy trình: đọc giải thích → che code → viết trên giấy → mở đáp án kiểm tra.</p>
+      <button type="button" class="btn dark" id="practiceToggle">🙈 Bắt đầu: che toàn bộ code</button>
+      <div class="sep"></div>
+      <div class="practice-grid">
+        <label class="practice-card"><b><input type="checkbox" class="practice-check"> 1. Viết delete_student</b><p>Nhớ: DELETE takes trước, student sau.</p></label>
+        <label class="practice-card"><b><input type="checkbox" class="practice-check"> 2. Tạo bảng thống kê</b><p>4 cột; 3 cột khóa chính.</p></label>
+        <label class="practice-card"><b><input type="checkbox" class="practice-check"> 3. Thêm dữ liệu ban đầu</b><p>INSERT → SELECT COUNT → GROUP BY.</p></label>
+        <label class="practice-card"><b><input type="checkbox" class="practice-check"> 4. Viết sync_course</b><p>REPLACE → COUNT(DISTINCT ID) → WHERE.</p></label>
+        <label class="practice-card"><b><input type="checkbox" class="practice-check"> 5. Trigger thêm/xóa</b><p>INSERT = NEW; DELETE = OLD.</p></label>
+        <label class="practice-card"><b><input type="checkbox" class="practice-check"> 6. Trigger cập nhật</b><p>UPDATE = OLD rồi NEW.</p></label>
+      </div>
+      <p class="small muted" id="practiceProgress">0 / 6 phần đã tự luyện.</p>
+    </section>
+
+    <section id="quiz" class="panel">
+      <div class="section-meta">Kiểm tra nhanh</div>
+      <h2>5 câu giảng viên có thể hỏi</h2>
+      <div class="quiz-item" data-answer="1" data-explain="Takes thường chứa khóa ngoại ID tham chiếu student.ID; xóa bảng con trước tránh lỗi khóa ngoại."><p class="question">1. Vì sao phải xóa trong takes trước student?</p><div class="options"><button class="option">Vì takes có ít dữ liệu hơn</button><button class="option">Vì ràng buộc khóa ngoại</button><button class="option">Vì SELECT chạy nhanh hơn</button></div><div class="feedback"></div></div>
+      <div class="quiz-item" data-answer="2" data-explain="Một môn được mở ở nhiều học kỳ/năm; cần đủ bộ (course_id, semester, year)."><p class="question">2. Khóa chính bảng students_by_course gồm gì?</p><div class="options"><button class="option">course_id</button><button class="option">course_id, students</button><button class="option">course_id, semester, year</button></div><div class="feedback"></div></div>
+      <div class="quiz-item" data-answer="0" data-explain="Trong INSERT, chỉ NEW cung cấp giá trị của dòng vừa được thêm."><p class="question">3. Trigger AFTER INSERT dùng dữ liệu nào?</p><div class="options"><button class="option">NEW</button><button class="option">OLD</button><button class="option">Cả hai</button></div><div class="feedback"></div></div>
+      <div class="quiz-item" data-answer="1" data-explain="Đếm DISTINCT ID là đếm số sinh viên khác nhau trong từng nhóm, không phải số dòng đăng ký."><p class="question">4. COUNT(DISTINCT ID) khác COUNT(*) ở đâu?</p><div class="options"><button class="option">Không có gì khác</button><button class="option">Không đếm trùng ID</button><button class="option">Đếm số học kỳ</button></div><div class="feedback"></div></div>
+      <div class="quiz-item" data-answer="2" data-explain="UPDATE có thể chuyển đăng ký sang môn hoặc kỳ khác, nên phải cập nhật cả nhóm cũ và nhóm mới."><p class="question">5. Tại sao UPDATE cần OLD và NEW?</p><div class="options"><button class="option">Để giảm tốc độ</button><button class="option">Để xóa sinh viên</button><button class="option">Để cập nhật nhóm cũ và mới</button></div><div class="feedback"></div></div>
+      <button class="btn primary" id="gradeQuiz" type="button">Kiểm tra kết quả</button>
+      <button class="btn" id="resetQuiz" type="button">Làm lại</button>
+      <p id="quizResult" class="small" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="footer">AC2040 · Tài liệu ôn tập chia sẻ cho lớp · Theo slide 24 “07. Stored Routines, Triggers” · MySQL</div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite">Đã sao chép!</div>
+<script>
+(function(){
+  var toastTimer;
+  function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show')},2200)}
+  function copyText(text){if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(text).then(function(){toast('Đã sao chép!')}).catch(function(){fallbackCopy(text)})}fallbackCopy(text)}
+  function fallbackCopy(text){var area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.left='-9999px';document.body.appendChild(area);area.select();try{document.execCommand('copy');toast('Đã sao chép!')}catch(e){toast('Không thể sao chép tự động')}area.remove()}
+  var blocks=Array.from(document.querySelectorAll('[data-block]'));
+  function applyHidden(hidden){blocks.forEach(function(block){block.classList.toggle('is-hidden',hidden);block.querySelector('.reveal-btn').textContent=hidden?'Hiện code':'Che code'});document.getElementById('hideAll').textContent=hidden?'👁 Hiện code':'🙈 Che code';document.getElementById('practiceToggle').textContent=hidden?'👁 Hiện lại tất cả đáp án':'🙈 Bắt đầu: che toàn bộ code'}
+  blocks.forEach(function(block){block.querySelector('.copy-btn').addEventListener('click',function(){copyText(block.querySelector('code').textContent.trim())});block.querySelector('.reveal-btn').addEventListener('click',function(){var hidden=!block.classList.contains('is-hidden');block.classList.toggle('is-hidden',hidden);block.querySelector('.reveal-btn').textContent=hidden?'Hiện code':'Che code'})});
+  function toggleAll(){applyHidden(blocks.some(function(b){return !b.classList.contains('is-hidden')}))}
+  document.getElementById('hideAll').addEventListener('click',toggleAll);
+  document.getElementById('practiceToggle').addEventListener('click',toggleAll);
+  document.getElementById('shareBtn').addEventListener('click',function(){copyText(window.location.href)});
+  var checklist=document.querySelectorAll('.practice-check');function updateProgress(){var n=Array.from(checklist).filter(function(x){return x.checked}).length;document.getElementById('practiceProgress').textContent=n+' / 6 phần đã tự luyện.'}
+  checklist.forEach(function(c){c.addEventListener('change',updateProgress)});
+  var quizItems=Array.from(document.querySelectorAll('.quiz-item'));quizItems.forEach(function(item){Array.from(item.querySelectorAll('.option')).forEach(function(btn,i){btn.addEventListener('click',function(){item.dataset.choice=String(i);item.querySelectorAll('.option').forEach(function(other){other.classList.remove('selected')});btn.classList.add('selected');item.querySelector('.feedback').className='feedback';document.getElementById('quizResult').textContent=''})})});
+  document.getElementById('gradeQuiz').addEventListener('click',function(){var score=0,answered=0;quizItems.forEach(function(item){var f=item.querySelector('.feedback');var choice=item.dataset.choice;if(choice===undefined){f.textContent='Chưa chọn đáp án.';f.className='feedback show bad';return}answered++;var correct=choice===item.dataset.answer;if(correct)score++;f.textContent=(correct?'✓ Chính xác. ':'✕ Chưa đúng. ')+item.dataset.explain;f.className='feedback show '+(correct?'good':'bad')});document.getElementById('quizResult').textContent='Kết quả: '+score+'/5 đúng ('+answered+'/5 câu đã trả lời).'});
+  document.getElementById('resetQuiz').addEventListener('click',function(){quizItems.forEach(function(item){delete item.dataset.choice;item.querySelectorAll('.option').forEach(function(b){b.classList.remove('selected')});item.querySelector('.feedback').className='feedback'});document.getElementById('quizResult').textContent=''});
+  var links=document.querySelectorAll('.sidebar a');links.forEach(function(link){link.addEventListener('click',function(){links.forEach(function(l){l.classList.remove('active')});link.classList.add('active')})});
+})();
+</script>
+</body>
+</html>
