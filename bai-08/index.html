@@ -1,5 +1,99 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bài 08 · Transactions & Indexing | AC2040</title>
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#30250f">
+<title>Bài 08 · Transactions &amp; Indexing | AC2040</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f7f7f1;color:#172c2b;font:16px/1.55 system-ui,sans-serif}header{background:#123b3a;color:white}header div,main,footer{max-width:1090px;margin:auto;padding:18px 24px}header a{color:#d4ece3}header div,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header div{justify-content:space-between}.intro{margin:34px 0 22px}h1,h2,h3,p{margin:0 0 .55em}h1{font-size:clamp(32px,5vw,57px);line-height:1.08;letter-spacing:-.05em}h2{font-size:30px;letter-spacing:-.035em}.meta{font:700 12px/1.6 ui-monospace,monospace;color:#38655d;letter-spacing:.08em}nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:22px}button,select{font:inherit;color:inherit;background:white;border:1px solid #9caea7;border-radius:9px;padding:8px 13px;cursor:pointer}button:disabled{opacity:.45;cursor:default}nav button[aria-pressed=true],.go{background:#165e51;color:white}.box{background:white;border:1px solid #cbd5cc;border-radius:16px;padding:clamp(15px,3vw,28px);margin:15px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}.card{background:#eef4ee;border-radius:11px;padding:15px}.card b{display:block;font-size:22px}pre{margin:12px 0;background:#152f32;color:#d5f8d6;padding:16px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}code,pre,.metric{font-family:ui-monospace,monospace}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px;border-bottom:1px solid #dce3da}th{color:#365e55}tr.now{background:#fff0c2}.hint{border-left:4px solid #d99834;background:#fff7e1;padding:12px 15px;margin:12px 0}.controls{margin:14px 0}details{padding:12px 0;border-top:1px solid #ddd}summary{cursor:pointer;font-weight:650}.scroll{overflow-x:auto}.tiny{font-size:14px;color:#47625d}select{max-width:100%}footer{color:#46655c}button:focus-visible,summary:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #d18400;outline-offset:2px}
-.route{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}.route li{border:1px solid #bacbc0;background:#f2f5ef;padding:6px 10px;border-radius:8px;font-size:14px}.route li+li:before{content:"→ ";color:#387267}.route li[aria-current]{background:#ffebbc;border-color:#bc832f;font-weight:700}</style>
-<header><div><a href="../index.html">← AC2040 / SQL Lab</a><strong>Cơ sở dữ liệu · Bài 08</strong></div></header><main><div class="intro"><h1>Transactions &amp; Indexing</h1><p>Đi theo một khoản chuyển tiền, một dòng lương và một lần tìm bài hát qua từng câu lệnh.</p></div><nav aria-label="Chọn thí nghiệm"></nav><section id="lab" class="box" aria-label="Thí nghiệm"></section><section id="practice" class="box"></section></main><footer>Nguồn học liệu · 08. Transactions, Indexing.pptx · AC2040. Các thao tác chạy bằng mô phỏng cục bộ.</footer><script src="lab.js"></script></html>
+:root {
+  color-scheme: light;
+  --ink: #30250f;
+  --muted: #68562c;
+  --paper: #fffaf0;
+  --ivory: #fffdf6;
+  --line: #d6c28c;
+  --gold: #ad802e;
+  --amber: #f2d487;
+  --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --mono: "Cascadia Code", Consolas, monospace;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: #f4edda; color: var(--ink); font: 16px/1.65 system-ui, sans-serif }
+::selection { background: var(--amber); color: var(--ink) }
+header { background: var(--ink); color: #f5e7bc; border-bottom: 2px solid var(--gold) }
+header div, main, footer { max-width: 1120px; margin: auto; padding-inline: clamp(16px,4vw,44px) }
+header div, .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+header div { justify-content: space-between; min-height: 56px; padding-block: 10px; font-size: 14px }
+header a { color: #ffe5a2; text-decoration-thickness: 1px; text-underline-offset: 5px }
+.intro { position: relative; isolation: isolate; overflow: hidden; padding: clamp(24px,5vw,60px); margin: 26px 0 16px; border: 1px solid #c3a65f; border-radius: 16px; background: linear-gradient(105deg,#fff9de 8%,#f3db9b 70%,#daba69); box-shadow: inset 0 0 0 6px #fff8dc66 }
+.intro::after { content: ""; position: absolute; z-index: -1; inset: 0 0 0 auto; width: 29%; background: repeating-radial-gradient(ellipse at 115% 128%,transparent 0 11px,#8c682750 12px,transparent 13px 20px); pointer-events: none }
+h1,h2,h3 { font-family: var(--serif); font-weight: 500; text-wrap: balance }
+h1 { font-size: clamp(38px,5.3vw,72px); letter-spacing: -.055em; line-height: 1.07; margin: 0 0 16px }
+h1 i { color: #775717 }
+.intro p { max-width: 59ch; margin: 0; color: #56441e }
+h2 { font-size: clamp(30px,3.7vw,46px); letter-spacing: -.036em; line-height: 1.18; margin: 8px 0 }
+h3 { font-size: 30px; line-height: 1.25; margin: 0 0 10px }
+p { margin: 0 0 12px }
+nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; background: #e9ddbc; border: 1px solid var(--line); border-radius: 12px; padding: 5px }
+button,select { color: var(--ink); font: inherit; border: 1px solid #bc9f5d; border-radius: 7px; background: var(--ivory); padding: 9px 14px; cursor: pointer; max-width: 100% }
+button:hover:not(:disabled), select:hover { background: #f9e8b5 }
+nav button { background: transparent; border-color: transparent; font-weight: 650 }
+nav button[aria-pressed=true], nav button[aria-pressed=true]:hover { background: var(--ink); color: #ffe6a4 }
+.go, .route li[aria-current] { background: var(--amber); border-color: #a57d2b; font-weight: 700 }
+button:disabled { color: #796d50; background: #f1ecdf; border-color: #dacfb4; cursor: default }
+:focus-visible { outline: 3px solid #93690c; outline-offset: 3px }
+header :focus-visible { outline-color: var(--amber) }
+.box { background: var(--ivory); border: 1px solid var(--line); border-radius: 14px; margin: 18px 0; padding: clamp(18px,3.2vw,38px); box-shadow: 0 8px 24px #48350c0a }
+.meta { color: #785713; font: 700 12px/1.5 var(--mono); letter-spacing: .1em }
+label { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 10px; font-weight: 650 }
+select { font-weight: 400 }
+.controls { margin: 18px 0 }
+.controls strong { margin-left: auto; color: var(--muted); font: 600 14px var(--mono) }
+code,pre,.metric { font-family: var(--mono) }
+pre { margin: 14px 0; padding: 19px; border-radius: 8px; border-left: 4px solid #c9983f; background: #332910; color: #ffe7a5; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px }
+.grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(220px,100%),1fr)); gap: 12px }
+.grid > * { min-width: 0 }
+.card { background: linear-gradient(125deg,#fffae9,#f8edcb); border: 1px solid #ddcda2; border-radius: 9px; padding: 15px; color: var(--muted); font-size: 14px }
+.card b { display: block; margin-top: 4px; font-size: clamp(17px,2vw,22px); color: var(--ink); overflow-wrap: anywhere }
+.card + .card, .card + p { margin-top: 8px }
+.grid > .card { margin-top: 0 }
+.hint { border-inline-start: 3px solid var(--gold); background: #faf0d3; padding: 12px 16px; margin: 16px 0 }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums }
+th,td { text-align: left; padding: 8px; border-bottom: 1px solid #e0d3b1 }
+th { color: var(--muted); background: #f9f2e0 }
+tr.now { background: #f8dfa2; font-weight: 700 }
+.route { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0 }
+.route li { border: 1px solid var(--line); background: var(--paper); padding: 5px 10px; border-radius: 5px; font-size: 14px }
+.route li+li::before { content: "→ "; color: #785713 }
+.route li[aria-current] { background: var(--amber) }
+details { padding: 13px 0; border-top: 1px solid #e0d3b1 }
+summary { cursor: pointer; font-weight: 650 }
+summary::marker { color: #87641e }
+details p { margin: 10px 0 0; max-width: 82ch }
+footer { padding-block: 9px 30px; color: var(--muted); font-size: 14px }
+@media (max-width: 620px) {
+  nav { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .intro::after { width: 16%; opacity: .5 }
+  .controls strong { margin-left: 0 }
+  .controls button { padding-inline: 10px }
+  select { width: 100%; min-width: 0 }
+}
+</style>
+</head>
+<body>
+<header><div><a href="../index.html">← AC2040 / SQL Lab</a><strong>Cơ sở dữ liệu · Bài 08</strong></div></header>
+<main>
+  <div class="intro">
+    <h1>Transactions <i>&amp;</i> Indexing</h1>
+    <p>Đi theo một khoản chuyển tiền, một dòng lương và một lần tìm bài hát qua từng câu lệnh.</p>
+  </div>
+  <nav aria-label="Chọn thí nghiệm"></nav>
+  <section id="lab" class="box" aria-label="Thí nghiệm"></section>
+  <section id="practice" class="box"></section>
+</main>
+<footer>Nguồn học liệu · 08. Transactions, Indexing.pptx · AC2040. Các thao tác chạy bằng mô phỏng cục bộ.</footer>
+<script src="lab.js"></script>
+</body>
+</html>
