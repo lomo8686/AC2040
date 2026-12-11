@@ -43,3 +43,31 @@ details { border-top: 1px solid #e0d3b1; padding-top: 10px }
 summary { cursor: pointer; font-weight: 650 }
 details p { margin-top: 10px }
 footer { padding-bottom: 28px; color: var(--muted); font-size: .875rem }
+
+.counter-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+  gap: clamp(16px, 3vw, 28px);
+  align-items: center;
+  margin-bottom: 20px;
+}
+.counter-intro img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line) }
+.counter-controls { min-width: 0; margin: 0 0 12px; padding: 10px 14px 14px; border: 1px solid var(--line); border-radius: 10px }
+.counter-controls legend { padding-inline: 5px; font-weight: 700 }
+.counter-controls label { display: grid; gap: 4px; color: var(--muted); font-weight: 650; min-width: 0 }
+.counter-controls select { max-width: 100% }
+.counter-status { min-height: 3.3em; padding: 10px 14px; border-radius: 8px; background: #faf0d3 }
+.counter-status:empty { display: none }
+#counter-orders .counter-match { background: #f9e4a5; box-shadow: inset 3px 0 #946a20 }
+.counter-questions { margin-block: 0 24px }
+.counter-questions dt { margin-top: 12px; font-weight: 700 }
+.counter-questions dd { margin: 3px 0 0; color: var(--muted) }
+#quay-tra-sua h3 { margin: 20px 0 8px; font: 500 1.2rem/1.25 var(--serif) }
+.counter-tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px }
+.counter-tables table { margin-top: 0 }
+.counter-bridge { border-top: 1px solid var(--line); padding-top: 14px }
+
+@media (max-width: 650px) {
+  .counter-intro, .counter-tables { grid-template-columns: 1fr }
+  .counter-tables { gap: 0 }
+}

@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#30250f">
   <title>Bài 09 · Chuẩn hóa dữ liệu | AC2040</title>
   <link rel="stylesheet" href="style.css">
+  <script src="drink-counter.js" defer></script>
   <script src="closure.js" defer></script>
 </head>
 <body>
@@ -19,8 +20,82 @@
     <div class="intro">
       <p class="eyebrow">BÀI 09</p>
       <h1>Chuẩn hóa dữ liệu</h1>
-      <p>Cùng mã sinh viên thì phải cùng họ tên. Viết quy tắc ấy là <code>MãSV → HọTên</code> và gọi nó là <strong>phụ thuộc hàm</strong> (FD). Ta dùng các quy tắc này để tìm khóa và tách bảng.</p>
+      <p>Bắt đầu ở quầy trà sữa. Bạn cần nói gì để nhân viên giao đúng món, đúng số ly?</p>
     </div>
+
+    <section aria-labelledby="counter-title" id="quay-tra-sua">
+      <div class="counter-intro">
+        <div>
+          <h2 id="counter-title">Ra quầy lấy trà sữa</h2>
+          <p>Bạn nói “Em lấy trà đào”. Cả đơn <strong>#42</strong> và <strong>#43</strong> đều có trà đào. Nếu chỉ nói “Đơn #42”, nhân viên lại thấy hai món trong đơn.</p>
+          <p>Quán gộp mỗi món thành một dòng trong từng đơn. Thử đưa từng thông tin cho nhân viên để xem còn khớp những dòng nào.</p>
+        </div>
+        <img src="quay-tra-sua.webp" width="1360" height="680" alt="Một ly trà đào và một ly bạc xỉu trên quầy đồ uống.">
+      </div>
+
+      <fieldset id="counter-controls" class="counter-controls" hidden>
+        <legend>Bạn nói gì với nhân viên?</legend>
+        <div class="controls">
+          <label for="counter-order">Mã đơn
+            <select id="counter-order">
+              <option value="">Chưa nói mã đơn</option>
+              <option value="42">Đơn #42</option>
+              <option value="43">Đơn #43</option>
+            </select>
+          </label>
+          <label for="counter-drink">Món
+            <select id="counter-drink">
+              <option value="">Chưa nói món</option>
+              <option value="TD">Trà đào</option>
+              <option value="BX">Bạc xỉu</option>
+            </select>
+          </label>
+        </div>
+      </fieldset>
+      <p class="counter-status" id="counter-status" role="status" aria-atomic="true"></p>
+      <table id="counter-orders">
+        <caption>Sổ giao đồ tại quầy</caption>
+        <thead><tr><th scope="col">Mã đơn</th><th scope="col">Mã món</th><th scope="col">Tên món</th><th scope="col">Số ly</th></tr></thead>
+        <tbody>
+          <tr data-order="42" data-drink="TD"><td>#42</td><td>TD</td><td>Trà đào</td><td>2</td></tr>
+          <tr data-order="42" data-drink="BX"><td>#42</td><td>BX</td><td>Bạc xỉu</td><td>1</td></tr>
+          <tr data-order="43" data-drink="TD"><td>#43</td><td>TD</td><td>Trà đào</td><td>1</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Từ lời nói ở quầy đến bài CSDL</h3>
+      <dl class="counter-questions">
+        <dt>Biết một mã thì suy ra gì?</dt>
+        <dd><code>Mã món → Tên món</code> là một <strong>phụ thuộc hàm</strong>. Hễ cùng mã <code>TD</code> thì cùng tên trà đào, dù món đó nằm ở đơn nào.</dd>
+        <dt>Với thông tin đang có, còn suy ra được gì?</dt>
+        <dd><strong>Bao đóng</strong> gồm thông tin ban đầu và mọi thuộc tính suy được từ các quy tắc. Từ <code>TD</code> suy ra tên trà đào. Thêm <code>#42</code> thì dùng được quy tắc <code>(Mã đơn, Mã món) → Số ly</code> để suy ra 2 ly.</dd>
+        <dt>Cần ít nhất những gì để chỉ đúng một dòng?</dt>
+        <dd><code>(Mã đơn, Mã món)</code> là <strong>khóa ứng viên</strong>. Một đơn có thể có nhiều món và một món có thể nằm trong nhiều đơn, nên phải giữ cả hai mã.</dd>
+      </dl>
+
+      <h3>Đổi tên trà đào thì sửa ở đâu?</h3>
+      <p>Nếu đổi thành “Trà đào cam sả” mà chỉ sửa dòng của đơn #42, cùng mã <code>TD</code> sẽ có hai tên. Tách bảng để tên món nằm ở một chỗ. Khi giao đồ, tra tên qua mã món.</p>
+      <div class="counter-tables">
+        <table>
+          <caption>Menu · sửa tên ở đây</caption>
+          <thead><tr><th scope="col">Mã món</th><th scope="col">Tên món</th></tr></thead>
+          <tbody>
+            <tr><td>TD</td><td>Trà đào cam sả</td></tr>
+            <tr><td>BX</td><td>Bạc xỉu</td></tr>
+          </tbody>
+        </table>
+        <table>
+          <caption>Chi tiết đơn · giữ số ly</caption>
+          <thead><tr><th scope="col">Mã đơn</th><th scope="col">Mã món</th><th scope="col">Số ly</th></tr></thead>
+          <tbody>
+            <tr><td>#42</td><td>TD</td><td>2</td></tr>
+            <tr><td>#42</td><td>BX</td><td>1</td></tr>
+            <tr><td>#43</td><td>TD</td><td>1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="counter-bridge">Khi gặp <code>AC</code> hay <code>ADE</code> ở đề bên dưới, hãy hỏi như lúc ở quầy. <strong>Mình đang có gì? Quy tắc nào dùng được? Còn thiếu gì?</strong> Bấm <strong>Bước tiếp</strong> để đối chiếu từng lần suy ra.</p>
+    </section>
 
     <section aria-labelledby="closure-title">
       <h2 id="closure-title">1. Tính bao đóng và tìm khóa</h2>
