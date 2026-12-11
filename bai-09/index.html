@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#30250f">
+  <title>Bài 09 · Chuẩn hóa dữ liệu | AC2040</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="closure.js" defer></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Điều hướng bài học">
+      <a href="../index.html">← AC2040 / SQL Lab</a>
+      <a href="../bai-08/">Bài 08</a>
+    </nav>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">BÀI 09</p>
+      <h1>Chuẩn hóa dữ liệu</h1>
+      <p>Cùng mã sinh viên thì phải cùng họ tên. Viết quy tắc ấy là <code>MãSV → HọTên</code> và gọi nó là <strong>phụ thuộc hàm</strong> (FD). Ta dùng các quy tắc này để tìm khóa và tách bảng.</p>
+    </div>
+
+    <section aria-labelledby="closure-title">
+      <h2 id="closure-title">1. Tính bao đóng và tìm khóa</h2>
+      <p><strong>Slide 12.</strong> Cho <code>R(A, B, C, D, E)</code> và <code>F = {AB → C, AC → BE, E → C}</code>.</p>
+      <p><code>X⁺</code> là tập thuộc tính suy ra được từ <code>X</code>. Bắt đầu với <code>X</code>, tìm quy tắc có đủ vế trái, thêm thuộc tính ở vế phải rồi lặp đến khi hết thuộc tính mới.</p>
+
+      <div id="closure-lab" class="lab" hidden>
+        <label for="seed">Tập thuộc tính ban đầu <code>X</code></label>
+        <div class="controls">
+          <select id="seed">
+            <option>AC</option>
+            <option>ADE</option>
+            <option>ABD</option>
+            <option>ACD</option>
+            <option>BD</option>
+          </select>
+          <button id="next-step" type="button">Bước tiếp</button>
+        </div>
+        <ol id="trace"></ol>
+        <p id="closure-status" role="status"></p>
+      </div>
+
+      <table>
+        <caption>Kiểm tra năm phụ thuộc hàm</caption>
+        <thead><tr><th scope="col">Phụ thuộc</th><th scope="col">Kết luận</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>AC → D</code></th><td>Sai. <code>D ∉ (AC)⁺</code>.</td></tr>
+          <tr><th scope="row"><code>AC → E</code></th><td>Đúng. Từ <code>AC → BE</code>.</td></tr>
+          <tr><th scope="row"><code>AC → C</code></th><td>Đúng. <code>C</code> đã có trong <code>AC</code>.</td></tr>
+          <tr><th scope="row"><code>AB → BCE</code></th><td>Đúng. <code>AB → C</code>, rồi <code>AC → BE</code>.</td></tr>
+          <tr><th scope="row"><code>BD → ABCDE</code></th><td>Sai. <code>(BD)⁺ = {B, D}</code>.</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>Hai bao đóng.</strong> <code>(AC)⁺ = {A, B, C, E}</code> nhờ <code>AC → BE</code>. <code>(ADE)⁺ = {A, B, C, D, E}</code> vì <code>E → C</code> cho thêm <code>C</code>, sau đó <code>AC → BE</code> cho thêm <code>B</code>.</p>
+      <p><strong>Khóa ứng viên.</strong> <code>A</code> và <code>D</code> phải có sẵn vì chúng vắng mặt ở mọi vế phải. <code>(AD)⁺ = {A, D}</code>. Thêm riêng <code>B</code>, <code>C</code> hoặc <code>E</code> đều cho đủ 5 thuộc tính, nên có đúng ba khóa tối thiểu <code>ABD</code>, <code>ACD</code>, <code>ADE</code>.</p>
+
+      <details>
+        <summary>Biểu diễn đầy đủ tập F⁺</summary>
+        <p><code>X → Y</code> thuộc <code>F⁺</code> khi với mỗi thuộc tính trong <code>Y</code>, tập <code>X</code> chứa ít nhất một vế trái tương ứng dưới đây. Cách này bao gồm cả phụ thuộc tầm thường và vế phải có nhiều thuộc tính.</p>
+        <table>
+          <thead><tr><th scope="col">Thuộc tính cần suy ra</th><th scope="col">Các vế trái tối thiểu</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>A</code></th><td><code>A</code></td></tr>
+            <tr><th scope="row"><code>B</code></th><td><code>B</code>, <code>AC</code>, <code>AE</code></td></tr>
+            <tr><th scope="row"><code>C</code></th><td><code>C</code>, <code>E</code>, <code>AB</code></td></tr>
+            <tr><th scope="row"><code>D</code></th><td><code>D</code></td></tr>
+            <tr><th scope="row"><code>E</code></th><td><code>E</code>, <code>AC</code>, <code>AB</code></td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section aria-labelledby="normalization-title">
+      <h2 id="normalization-title">2. Nhận diện dạng chuẩn và tách bảng</h2>
+      <p><strong>Slide 18 · ITEM.</strong> Khóa là <code>(SKU, PromID)</code>. Nếu mỗi ô chứa một giá trị, bảng đạt <strong>1NF</strong>. <code>SKU → Vendor, Style</code> chỉ cần một phần của khóa nên bảng vi phạm <strong>2NF</strong>.</p>
+      <ul>
+        <li><code>Product(SKU, Vendor, Style)</code> với khóa <code>SKU</code>.</li>
+        <li><code>PromotionItem(SKU, PromID, Price)</code> với khóa <code>(SKU, PromID)</code> và khóa ngoại <code>SKU</code> trỏ tới <code>Product</code>.</li>
+      </ul>
+      <p>Cả hai đạt <strong>BCNF</strong> theo các FD đã cho. Nối theo <code>SKU</code> khôi phục dữ liệu ban đầu vì mỗi <code>SKU</code> có đúng một cặp <code>Vendor, Style</code> trong dữ liệu ITEM.</p>
+      <p><strong>Slide 18 · ITEMS.</strong> Giả sử <code>ItemNum</code> là số dòng trong từng đơn, <code>PartNum</code> xác định mô tả, và <code>Price</code> là đơn giá thực tế của dòng. Chọn khóa <code>(PONum, ItemNum)</code>. Một tập FD phù hợp là <code>(PONum, ItemNum) → PartNum, Price, Qty</code> và <code>PartNum → Desc</code>. Nếu nghiệp vụ quy định đơn giá cố định theo mã linh kiện thì có thêm <code>PartNum → Price</code>.</p>
+      <details>
+        <summary>Nhớ nhanh 1NF, 2NF, 3NF và BCNF</summary>
+        <ul>
+          <li><strong>1NF</strong> · Mỗi ô chứa một giá trị, không có nhóm cột lặp.</li>
+          <li><strong>2NF</strong> · Đạt 1NF và thuộc tính ngoài mọi khóa ứng viên phải phụ thuộc đầy đủ vào từng khóa ứng viên.</li>
+          <li><strong>3NF</strong> · Với mỗi FD không tầm thường <code>X → A</code>, <code>X</code> là siêu khóa hoặc <code>A</code> thuộc một khóa ứng viên.</li>
+          <li><strong>BCNF</strong> · Với mỗi FD không tầm thường, vế trái phải là siêu khóa.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section aria-labelledby="practice-title">
+      <h2 id="practice-title">Bài tiếp để tự làm</h2>
+      <p>Với <code>R(A, B, C, D, E)</code> và <code>F = {A → B, BC → E, ED → A}</code>, tính <code>(ACD)⁺</code>, tìm các khóa ứng viên và giải thích vì sao <code>A → B</code> vi phạm BCNF.</p>
+      <details>
+        <summary>Đối chiếu đáp án</summary>
+        <p><code>ACD</code> cho <code>B</code> qua <code>A → B</code>, rồi cho <code>E</code> qua <code>BC → E</code>, nên bao đóng là toàn bộ <code>R</code>. Mọi khóa chứa <code>C, D</code> vì chúng không có ở vế phải. Thêm riêng <code>A</code>, <code>B</code> hoặc <code>E</code> đều đủ, nên các khóa là <code>ACD</code>, <code>BCD</code>, <code>CDE</code>. <code>(A)⁺ = {A, B}</code>, nên <code>A</code> không là siêu khóa. Quan hệ vẫn đạt 3NF vì mọi thuộc tính đều nằm trong ít nhất một khóa ứng viên.</p>
+      </details>
+    </section>
+  </main>
+  <footer>Nguồn học liệu · 09. Data Normalization.pptx · Slide 12, 17 và 18</footer>
+</body>
+</html>
